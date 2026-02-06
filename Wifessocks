@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Danielle’s Secret Sock Vault™</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial;
+  background:#f6f6f8;
+  color:#111;
+}
+
+/* HEADER */
+header{
+  background:#000;
+  color:white;
+  padding:16px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+}
+
+.logo{
+  font-weight:700;
+  font-size:18px;
+}
+
+.cart{
+  background:white;
+  color:black;
+  padding:6px 14px;
+  border-radius:20px;
+  font-weight:600;
+}
+
+/* HERO */
+.hero{
+  padding:50px 20px;
+  text-align:center;
+  background:linear-gradient(135deg,#111,#333);
+  color:white;
+}
+
+.hero h1{
+  font-size:34px;
+  margin:0;
+}
+
+.sub{
+  opacity:.8;
+  margin-top:8px;
+}
+
+/* URGENCY BAR */
+.bar{
+  text-align:center;
+  background:#ffe9e9;
+  color:#b30000;
+  padding:8px;
+  font-size:13px;
+}
+
+/* PRODUCTS */
+.grid{
+  padding:25px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:18px;
+}
+
+.card{
+  background:white;
+  border-radius:12px;
+  padding:15px;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+  position:relative;
+}
+
+.badge{
+  position:absolute;
+  top:10px;
+  left:10px;
+  background:black;
+  color:white;
+  font-size:11px;
+  padding:4px 8px;
+  border-radius:20px;
+}
+
+.card img{
+  width:100%;
+  height:190px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+.price{
+  font-weight:700;
+  font-size:18px;
+  margin:6px 0;
+}
+
+.stock{
+  font-size:12px;
+  color:#c62828;
+}
+
+button{
+  width:100%;
+  padding:9px;
+  background:black;
+  color:white;
+  border:none;
+  border-radius:6px;
+  margin-top:8px;
+}
+
+/* REVIEWS */
+.reviews{
+  background:white;
+  margin:25px;
+  padding:20px;
+  border-radius:10px;
+}
+
+.review{font-size:13px;margin-bottom:8px}
+
+/* CHECKOUT MODAL */
+.checkout{
+  position:fixed;
+  inset:0;
+  display:none;
+  background:rgba(0,0,0,.7);
+  justify-content:center;
+  align-items:center;
+}
+
+.box{
+  background:white;
+  width:320px;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+}
+
+.total{
+  font-weight:bold;
+  margin:10px 0;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  font-size:12px;
+  color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🔥 Danielle’s Secret Sock Vault™</div>
+  <div class="cart">🛒 <span id="count">0</span></div>
+</header>
+
+<div class="hero">
+  <h1>Premium Pre‑Loved Socks</h1>
+  <div class="sub">Handcrafted • Small Batch • Extremely Danielle</div>
+</div>
+
+<div class="bar">
+⚡ 17 people viewing right now • Sale ends in <span id="timer">09:59</span>
+</div>
+
+<div class="grid" id="products"></div>
+
+<div style="text-align:center;margin:30px;">
+<button style="width:220px" onclick="openCheckout()">Checkout</button>
+</div>
+
+<div class="reviews">
+<h3>Customer Reviews</h3>
+<div class="review">★★★★★ “Arrived warm. Legendary.” – Chad M.</div>
+<div class="review">★★★★★ “My girlfriend asked questions. Worth it.” – Trevor</div>
+<div class="review">★★★★★ “Danielle is unfairly hot.” – Jake P.</div>
+<div class="review">★★★★★ “Smelled like victory and confidence.” – Ryan K.</div>
+<div class="review">★★★★★ “Best purchase of 2026.” – Anonymous</div>
+</div>
+
+<footer>
+Discreet shipping • Artisan crafted • Est. 2026
+</footer>
+
+<!-- CHECKOUT -->
+<div class="checkout" id="checkout">
+  <div class="box">
+    <h3>Secure Checkout</h3>
+    <div class="total">Total: $<span id="total">0</span></div>
+    <button onclick="finish()">Pay Now</button>
+  </div>
+</div>
+
+<script>
+let cartCount=0;
+let total=0;
+
+/* REAL SOCK PHOTOS */
+const sockImages=[
+"https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?w=600",
+"https://images.unsplash.com/photo-1605733160314-4fc7dac4bb16?w=600",
+"https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600",
+"https://images.unsplash.com/photo-1595341595379-cf0f0f7c1d9b?w=600"
+];
+
+const items=[
+{name:"Gym Day Elite Pair",price:39.99,stock:3,badge:"Best Seller"},
+{name:"Lazy Sunday Cozy Set",price:29.99,stock:2,badge:"Limited"},
+{name:"All‑Day Work Edition",price:49.99,stock:2,badge:"Premium"},
+{name:"Mystery Heat Pack",price:59.99,stock:1,badge:"Rare"}
+];
+
+const grid=document.getElementById("products");
+
+items.forEach((item,i)=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+    <div class="badge">${item.badge}</div>
+    <img src="${sockImages[i]}">
+    <h4>${item.name}</h4>
+    <div class="price">$${item.price}</div>
+    <div class="stock" id="stock-${i}">Only ${item.stock} left</div>
+    <button onclick="add(${i})">Add to Cart</button>
+  `;
+
+  grid.appendChild(card);
+});
+
+function add(i){
+ if(items[i].stock<=0) return;
+
+ items[i].stock--;
+ cartCount++;
+ total+=items[i].price;
+
+ document.getElementById("count").innerText=cartCount;
+ document.getElementById("total").innerText=total.toFixed(2);
+
+ document.getElementById("stock-"+i).innerText=
+   items[i].stock>0?"Only "+items[i].stock+" left":"Sold Out";
+}
+
+function openCheckout(){
+ if(cartCount===0){
+   alert("Cart empty 😂");
+   return;
+ }
+ document.getElementById("checkout").style.display="flex";
+}
+
+function finish(){
+ alert("😂 GOTCHA DANIELLE 😂\n\nThis whole store is fake.\nYou're way too hot to be running a sock empire.\n\nLove you ❤️");
+ document.getElementById("checkout").style.display="none";
+}
+
+/* countdown timer */
+let seconds=600;
+setInterval(()=>{
+ seconds--;
+ let m=Math.floor(seconds/60);
+ let s=seconds%60;
+ document.getElementById("timer").innerText=
+  String(m).padStart(2,'0')+":"+String(s).padStart(2,'0');
+ if(seconds<=0) seconds=600;
+},1000);
+</script>
+
+</body>
+</html>
